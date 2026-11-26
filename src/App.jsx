@@ -57,20 +57,25 @@ const DEFAULT_WEBHOOK_UTILIDADE = safeWebhookUrl || "";
 const EMAIL_CENTRAL = "mandatoagroecologicodados@gmail.com"; 
 
 const DOCS_KEYS = [
-  '1 ATA DE FUNDAÇÃO', '2 ATA DE ELEIÇÃO/POSSE', '3 CNPJ', 
-  '4 DECLARAÇÃO NÃO OSCIP', '5 DECLARAÇÃO FUNCIONAMENTO', 
-  '6 - 7 DECLARAÇÃO REMUNERAÇÃO', '8 ESTATUTO', '9 RELATÓRIO DE ATIVIDADES'
+  '1 CNPJ',
+  '2 DECLARAÇÃO FUNCIONAMENTO',
+  '3 ATA DE FUNDAÇÃO',
+  '4 ESTATUTO',
+  '5 ATA DE ELEIÇÃO/POSSE',
+  '6 DECLARAÇÃO REMUNERAÇÃO',
+  '7 RELATÓRIO DE ATIVIDADES',
+  '8 DECLARAÇÃO NÃO OSCIP'
 ];
 
 const DOCS_REQUIREMENTS = {
-  '1 ATA DE FUNDAÇÃO': 'Obrigatório: Apresentar ata da eleição e posse da diretoria em exercício com REGISTRO EM CARTÓRIO.',
-  '2 ATA DE ELEIÇÃO/POSSE': 'Obrigatório: Apresentar ata da eleição e posse da diretoria em exercício com REGISTRO EM CARTÓRIO.',
-  '3 CNPJ': 'Situação ATIVA. Constituída em SANTA CATARINA com data de emissão. Este documento não tem prazo.',
-  '4 DECLARAÇÃO NÃO OSCIP': 'Máximo 90 dias. Deve conter: nome do presidente, CPF, telefone, email, endereço. Declarar qualidade de presidente e que NÃO é OSCIP.',
-  '5 DECLARAÇÃO FUNCIONAMENTO': 'Máximo 180 dias. Atestar funcionamento contínuo nos 12 meses anteriores. Constar CNPJ e endereço com assinatura.',
-  '6 - 7 DECLARAÇÃO REMUNERAÇÃO': 'Máximo 180 dias. Declarar expressamente a remuneração ou ausência dela. Requer dados completos: Nome, RG, CPF, nacionalidade, estado civil, endereço.',
-  '8 ESTATUTO': 'Obrigatório: REGISTRO EM CARTÓRIO. Deve declarar expressamente se a entidade não remunera os cargos (se for o caso).',
-  '9 RELATÓRIO DE ATIVIDADES': 'Detalhado MÊS A MÊS sem faltar nenhum dos 12 meses anteriores. O relatório necessita DATA e tem validade de 180 dias.'
+  '1 CNPJ': 'Comprovante de inscrição e situação cadastral ATIVA, comprovando constituição no Estado de Santa Catarina (art. 3º, I e II). Sem prazo de validade.',
+  '2 DECLARAÇÃO FUNCIONAMENTO': 'Máximo 180 dias. Firmada pelo(a) presidente, atestando efetivo e contínuo funcionamento nos 12 meses anteriores ao pedido, constando CNPJ e endereço da entidade (art. 3º, III).',
+  '3 ATA DE FUNDAÇÃO': 'Cópia da ata de fundação com REGISTRO EM CARTÓRIO (art. 3º, IV).',
+  '4 ESTATUTO': 'Cópia do estatuto social vigente com REGISTRO EM CARTÓRIO (art. 3º, IV).',
+  '5 ATA DE ELEIÇÃO/POSSE': 'Cópia da ata de eleição e posse da diretoria em exercício com REGISTRO EM CARTÓRIO (art. 3º, V).',
+  '6 DECLARAÇÃO REMUNERAÇÃO': 'Máximo 180 dias (se fora do estatuto). Declarar não distribuição de lucros/vantagens e não remuneração de diretoria/conselho (art. 3º, VI e X, "a") — ou, se houver remuneração na gestão executiva, cumprir o art. 3º, X, "b" com ata de fixação (e comunicação ao MP, se fundação).',
+  '7 RELATÓRIO DE ATIVIDADES': 'Máximo 180 dias. Detalhado MÊS A MÊS, demonstrando atividades em benefício da comunidade nos 12 meses anteriores ao pedido enquadradas no art. 2º. Deve conter data (art. 3º, VII).',
+  '8 DECLARAÇÃO NÃO OSCIP': 'Máximo 180 dias. Declaração firmada pelo(a) presidente atestando a não qualificação como OSCIP (art. 3º, IX).'
 };
 
 const getStatusColor = (status) => {
@@ -100,12 +105,18 @@ const getProgressColor = (count) => {
 // AVISOS / CONTATO COM ENTIDADE
 // ============================================================
 const COL_CONTATO = 'ÚLTIMO CONTATO COM ENTIDADE';
+const COL_MANUAL = 'MANUAL/MODELOS ENVIADOS';
 const ORANGE = '#FF8A1F';
 const CONTATO_SUGESTOES = ['Relatório de atividades', 'Novos documentos', 'Atualização do andamento', 'Resposta à diligência', 'Primeiro contato'];
 const DOCS_SHORT = {
-  '1 ATA DE FUNDAÇÃO': 'Ata de fundação', '2 ATA DE ELEIÇÃO/POSSE': 'Ata de eleição/posse', '3 CNPJ': 'CNPJ',
-  '4 DECLARAÇÃO NÃO OSCIP': 'Decl. não OSCIP', '5 DECLARAÇÃO FUNCIONAMENTO': 'Decl. funcionamento',
-  '6 - 7 DECLARAÇÃO REMUNERAÇÃO': 'Decl. remuneração', '8 ESTATUTO': 'Estatuto', '9 RELATÓRIO DE ATIVIDADES': 'Relatório de atividades'
+  '1 CNPJ': 'CNPJ',
+  '2 DECLARAÇÃO FUNCIONAMENTO': 'Decl. funcionamento',
+  '3 ATA DE FUNDAÇÃO': 'Ata de fundação',
+  '4 ESTATUTO': 'Estatuto',
+  '5 ATA DE ELEIÇÃO/POSSE': 'Ata de eleição/posse',
+  '6 DECLARAÇÃO REMUNERAÇÃO': 'Decl. remuneração',
+  '7 RELATÓRIO DE ATIVIDADES': 'Relatório de atividades',
+  '8 DECLARAÇÃO NÃO OSCIP': 'Decl. não OSCIP'
 };
 
 const norm = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
@@ -172,7 +183,7 @@ const computeAlerts = (data) => {
     if (!String(it.ARTICULADOR || '').trim()) gaps.push('Sem articulador');
     if (!String(it.EMAIL || '').trim() && !String(it.TELEFONE || '').trim()) gaps.push('Sem e-mail nem telefone');
     if (!String(it['DOCUMENTOS NO DRIVE'] || '').trim()) gaps.push('Sem pasta no Drive');
-    if (!isTrue(it['MANUAL/MODELOS ENVIADOS']) && norm(it['STATUS DA ANÁLISE']).includes('aguardando')) gaps.push('Manual/modelos não enviados');
+    if (!isTrue(it[COL_MANUAL]) && norm(it['STATUS DA ANÁLISE']).includes('aguardando')) gaps.push('Manual/modelos não enviados');
     if (norm(it['STATUS DA ANÁLISE']) === 'protocolado' && !String(it['Nº DO PROCESSO ALESC'] || '').trim()) gaps.push('Protocolado sem nº do processo');
     if (norm(it['STATUS DA ANÁLISE']) === 'protocolado' && !String(it['LINK'] || '').trim()) gaps.push('Sem link da ALESC');
     if ((isDiligencia(it) || norm(it['STATUS DA ANÁLISE']).includes('aguardando')) && !x.contato) gaps.push('Pendência sem contato registrado');
@@ -702,6 +713,15 @@ function FichaEntidade({ item, onClose, onArticuladorClick, onDelete, onUpdate, 
     setTimeout(() => { setSaveLabel('SALVAR'); }, 1500);
   };
 
+  const manualEnviado = isTrue(item[COL_MANUAL]);
+  const toggleManual = () => {
+    const nextVal = manualEnviado ? 'FALSE' : 'TRUE';
+    onUpdate({
+      [COL_MANUAL]: nextVal,
+      'ÚLTIMA ATUALIZAÇÃO': `Manual/modelos ${manualEnviado ? 'desmarcado' : 'enviados'} em ${new Date().toLocaleDateString('pt-BR')}`
+    });
+  };
+
   const toggleDoc = (docKey) => {
     const currentVal = String(item[docKey] || '').toUpperCase() === 'TRUE';
     const newDocsState = { ...item, [docKey]: currentVal ? 'FALSE' : 'TRUE' };
@@ -778,6 +798,17 @@ function FichaEntidade({ item, onClose, onArticuladorClick, onDelete, onUpdate, 
             {item['DOCUMENTOS NO DRIVE'] ? <a href={item['DOCUMENTOS NO DRIVE']} target="_blank" rel="noopener noreferrer" className="px-3 py-2.5 flex items-center justify-center gap-2 font-bold uppercase tracking-wider text-[0.7em] border border-black/30 hover:bg-black hover:text-white transition-colors"><ExternalLink size={14} /> Pasta no Drive</a> : <div className="px-3 py-2.5 flex items-center justify-center font-bold uppercase tracking-wider text-[0.7em] border border-dashed border-black/30 opacity-50">Sem pasta</div>}
           </div>
           <FieldBox label="Link da pasta no Drive"><EditableField value={item['DOCUMENTOS NO DRIVE']} onSave={(val) => onUpdate({ 'DOCUMENTOS NO DRIVE': val })} textClass="text-[0.8em] break-all max-w-full opacity-80" {...ef} /></FieldBox>
+          <div
+            onClick={() => requireAuth(toggleManual)}
+            className={`rounded-xl border px-3 py-2.5 flex items-center gap-2.5 cursor-pointer transition-colors ${manualEnviado ? 'bg-white border-black/15' : 'bg-white border-dashed border-black/30 hover:bg-black/5'}`}
+            title={isUnlocked ? "Clique para marcar ou desmarcar o envio de manuais e modelos" : "Desbloqueie para alterar"}
+          >
+            <div className="w-5 h-5 flex-shrink-0 rounded border-[1.5px] border-black/50 flex items-center justify-center" style={{ backgroundColor: manualEnviado ? COLORS.cyan : 'transparent' }}>
+              {manualEnviado && <CheckCircle2 size={13} className="text-white mix-blend-difference" />}
+            </div>
+            <span className={`font-bold uppercase tracking-wider text-[0.72em] flex-1 ${manualEnviado ? '' : 'opacity-65'}`}>Manual e modelos enviados</span>
+            {!isUnlocked && <Lock size={11} className="opacity-40 text-crimson" />}
+          </div>
           <div className="rounded-xl bg-white border border-black/10 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="font-bold uppercase tracking-wider text-[0.7em]">Checklist de documentos</span>
@@ -785,13 +816,12 @@ function FichaEntidade({ item, onClose, onArticuladorClick, onDelete, onUpdate, 
             </div>
             {DOCS_KEYS.map((key, idx) => {
               const hasDoc = String(item[key] || '').toUpperCase() === 'TRUE';
-              const displayLabel = key === '6 - 7 DECLARAÇÃO REMUNERAÇÃO' ? '6 OU 7 DEC. REMUNERAÇÃO' : key;
               return (
                 <div key={idx} className="group relative flex items-center gap-2.5 py-1.5 border-b border-black/10 last:border-0 cursor-pointer hover:bg-black/5 transition-colors" title={isUnlocked ? "" : "Desbloqueie para marcar os documentos"} onMouseEnter={() => setActiveTooltip(key)} onMouseLeave={() => setActiveTooltip(null)} onTouchStart={() => handleTouchStart(key)} onTouchEnd={handleTouchEnd} onTouchCancel={handleTouchEnd}>
                   <div onClick={(e) => { e.stopPropagation(); requireAuth(() => toggleDoc(key)); }} className="w-5 h-5 flex-shrink-0 rounded border-[1.5px] border-black/50 flex items-center justify-center" style={{ backgroundColor: hasDoc ? (checkGlobalColor || COLORS.cyan) : 'transparent' }}>
                     {hasDoc && <CheckCircle2 size={13} className="text-white mix-blend-difference" />}
                   </div>
-                  <span onClick={(e) => { e.stopPropagation(); requireAuth(() => toggleDoc(key)); }} className={`font-semibold text-[0.82em] flex-1 ${hasDoc ? '' : 'opacity-50 group-hover:opacity-80'}`}>{displayLabel}</span>
+                  <span onClick={(e) => { e.stopPropagation(); requireAuth(() => toggleDoc(key)); }} className={`font-semibold text-[0.82em] flex-1 ${hasDoc ? '' : 'opacity-50 group-hover:opacity-80'}`}>{key}</span>
                   {!isUnlocked && <Lock size={11} className="opacity-30 group-hover:opacity-100 text-crimson" />}
                   {activeTooltip === key && (
                     <div className="absolute bottom-full mb-1 right-0 z-50 w-[260px] p-3 text-xs leading-relaxed rounded-lg border border-black/20 shadow-xl bg-white text-black pointer-events-none">
@@ -826,25 +856,26 @@ function ManualModal({ onClose, theme, thick }) {
         
         <div className="border-b border-black/25 pb-4 pr-12 flex-shrink-0">
           <h2 className="text-2xl md:text-3xl font-black uppercase tracking-widest flex items-center gap-3"><BookOpen size={28} /> Diretrizes e Requisitos</h2>
-          <p className="font-bold opacity-60 uppercase tracking-widest text-[0.7em] mt-2">Reconhecimento de Utilidade Pública Estadual</p>
+          <p className="font-bold opacity-60 uppercase tracking-widest text-[0.7em] mt-2">Lei Estadual nº 18.269/2021 (alterada pelas Leis nº 18.822/2024 e nº 19.239/2025)</p>
         </div>
 
         <div className="overflow-y-auto pr-4 space-y-6 flex-1 text-sm font-medium leading-relaxed text-black">
           <section className="space-y-3 opacity-90">
-            <p>O reconhecimento do Título de Utilidade Pública Estadual é regido pela <b>Lei nº 18.269/2021</b>. Os documentos previstos no art. 3º devem ser encaminhados ao gabinete parlamentar para análise técnica.</p>
-            <p><b>Fluxo de Trabalho:</b> A Articulação coleta a documentação e envia à Assessoria responsável pela auditoria preliminar. É vedado o envio direto ao setor jurídico da ALESC. Caberá à Assessoria notificar a Articulação sobre pendências, devendo esta realizar a cobrança junto à entidade requerente.</p>
-            <p><b>Admissibilidade:</b> Autoriza-se o protocolo de processos que apresentem vícios sanáveis em Declarações ou Relatórios. Contudo, é expressamente obrigatório que a Ata de Fundação, Ata de Posse e o Estatuto Social estejam sem incorreções e devidamente registrados em cartório no ato do protocolo.</p>
+            <p><b>Quem pode solicitar (art. 2º):</b> pessoas jurídicas de direito privado, sem fins econômicos, constituídas em Santa Catarina, que prestem serviços relevantes de caráter comunitário e social concorrentes com os do Estado nas áreas listadas nos incisos I a XV do art. 2º.</p>
+            <p><b>Quem não pode solicitar (art. 4º):</b> entidades de benefício mútuo restrito a associados, religiosas/confessionais, partidárias e suas fundações, creditícias vinculadas ao Sistema Financeiro Nacional e OSCIPs (Lei Federal nº 9.790/1999).</p>
+            <p><b>Dispensas legais (Lei nº 18.822/2024):</b> não são exigidos lei de utilidade pública municipal, declaração assinada por agente público, reconhecimento de firma em cartório nem autenticação de cópias.</p>
           </section>
           <div>
-            <h3 className="text-base font-black uppercase border-b border-black/25 pb-2 mb-4">Checklist Documental Exigido</h3>
+            <h3 className="text-base font-black uppercase border-b border-black/25 pb-2 mb-4">Documentos Obrigatórios (Art. 3º)</h3>
             <div className="space-y-4">
-              <div className="pb-3 border-b border-current/20"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">001 e 002 - Atas de Fundação, Eleição e Posse</h4><p className="opacity-80">Apresentar atas de fundação e da diretoria executiva em exercício. <b>Requisito obrigatório:</b> Registro em Cartório.</p></div>
-              <div className="pb-3 border-b border-current/20"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">003 - Cadastro Nacional da Pessoa Jurídica (CNPJ)</h4><p className="opacity-80">Documento sem prazo de validade. Exige-se situação cadastral <b>ATIVA</b>, emissão datada e constituição da instituição no Estado de Santa Catarina.</p></div>
-              <div className="pb-3 border-b border-current/20"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">004 - Declaração de Não Qualificação como OSCIP</h4><p className="opacity-80">Validade máxima de <b>90 dias</b> anteriores ao protocolo. Deve declarar expressamente a não qualificação como OSCIP. Informações obrigatórias: nome completo do presidente, CPF, telefone, e-mail, endereço residencial, além de local, data e assinatura.</p></div>
-              <div className="pb-3 border-b border-current/20"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">005 - Declaração de Funcionamento Contínuo</h4><p className="opacity-80">Validade máxima de <b>180 dias</b>. Atestar o funcionamento contínuo e regular nos 12 meses imediatamente anteriores. Deve constar: número do CNPJ, endereço da entidade, local, data e assinatura do presidente.</p></div>
-              <div className="pb-3 border-b border-current/20"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">006 ou 007 - Declaração de Remuneração de Dirigentes</h4><p className="opacity-80 mb-2">Validade máxima de <b>180 dias</b>. A entidade deve emitir declaração específica atestando se remunera ou não os cargos de diretoria e conselho.</p><ul className="list-disc pl-5 opacity-80 space-y-1"><li><b>Dados obrigatórios do declarante:</b> Nome, nacionalidade, estado civil, RG, CPF e endereço completo.</li><li><b>Se remunerada:</b> Especificar os membros remunerados e a data de deliberação. Fundações exigem comprovação de ofício ao Ministério Público.</li></ul></div>
-              <div className="pb-3 border-b border-current/20"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">008 - Estatuto Social da Entidade</h4><p className="opacity-80"><b>Requisito obrigatório:</b> Registro em Cartório. Para entidades que não remuneram dirigentes, o estatuto deve conter cláusula expressa dessa condição (em conformidade com o inciso X do art. 3º).</p></div>
-              <div className="pb-1"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">009 - Relatório de Atividades</h4><p className="opacity-80">Validade máxima de <b>180 dias</b> até a data do protocolo. Deve demonstrar o detalhamento de atividades comunitárias, especificadas mês a mês, cobrindo integralmente os 12 meses anteriores. Exige-se data e assinatura responsável.</p></div>
+              <div className="pb-3 border-b border-current/20"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">1 - Comprovante de Inscrição no CNPJ (incisos I e II)</h4><p className="opacity-80">Comprovante com situação cadastral <b>ATIVA</b>, demonstrando constituição no Estado de Santa Catarina. Sem prazo de validade.</p></div>
+              <div className="pb-3 border-b border-current/20"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">2 - Declaração de Efetivo e Contínuo Funcionamento (inciso III)</h4><p className="opacity-80">Validade máxima de <b>180 dias</b>. Firmada pelo(a) presidente, atestando efetivo e contínuo funcionamento nos 12 meses imediatamente anteriores à formulação do pedido, constando o número do CNPJ e o endereço da entidade.</p></div>
+              <div className="pb-3 border-b border-current/20"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">3 - Ata de Fundação (inciso IV)</h4><p className="opacity-80">Cópia da ata de fundação com <b>REGISTRO EM CARTÓRIO</b>.</p></div>
+              <div className="pb-3 border-b border-current/20"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">4 - Estatuto Social Vigente (inciso IV)</h4><p className="opacity-80">Cópia do estatuto social vigente com <b>REGISTRO EM CARTÓRIO</b>.</p></div>
+              <div className="pb-3 border-b border-current/20"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">5 - Ata de Eleição e Posse da Diretoria em Exercício (inciso V)</h4><p className="opacity-80">Cópia da ata de eleição e posse da diretoria atualmente em exercício com <b>REGISTRO EM CARTÓRIO</b>.</p></div>
+              <div className="pb-3 border-b border-current/20"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">6 - Declaração de Remuneração de Dirigentes e Não Distribuição de Lucros (incisos VI e X)</h4><p className="opacity-80 mb-2">Validade máxima de <b>180 dias</b> quando fora do estatuto.</p><ul className="list-disc pl-5 opacity-80 space-y-1"><li><b>Sem remuneração (6.1):</b> documento subscrito pelo(a) presidente declarando que não remunera cargos de diretoria/conselho e não distribui lucros, bonificações ou vantagens (dispensado se ambas as cláusulas constarem expressamente no Estatuto).</li><li><b>Com remuneração na gestão executiva (6.2):</b> declarar não distribuição de lucros e o cumprimento dos arts. 3º e 16 da Lei Federal nº 9.790/1999, respeitados limites de mercado da região, com ata de fixação do valor pelo órgão superior (e comunicação ao Ministério Público, no caso de fundações).</li></ul></div>
+              <div className="pb-3 border-b border-current/20"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">7 - Relatório de Atividades (inciso VII)</h4><p className="opacity-80">Validade máxima de <b>180 dias</b>. Detalhado <b>MÊS A MÊS</b>, demonstrando que a entidade promoveu, em benefício da comunidade, nos 12 meses anteriores à formulação do pedido, uma ou mais atividades do art. 2º. Deve conter data.</p></div>
+              <div className="pb-1"><h4 className="font-bold uppercase tracking-wide mb-1 text-[0.9em]">8 - Declaração de Não Qualificação como OSCIP (inciso IX)</h4><p className="opacity-80">Validade máxima de <b>180 dias</b>. Declaração firmada pelo(a) presidente atestando a não qualificação como Organização da Sociedade Civil de Interesse Público (OSCIP).</p></div>
             </div>
           </div>
         </div>
@@ -901,6 +932,7 @@ function PainelArticulador({ nome, data, onClose, onEntidadeClick, theme, thick 
 
 function FormNovoPedido({ onClose, theme, thick, fetchFromWebhooks, equipeOptions, webhookUtilidade, accentColor, cycleAccent, requireAuth, showAlert, setActiveFicha, data }) {
   const [formData, setFormData] = useState({ ENTIDADE: '', LIDERANÇA: '', ARTICULADOR: '', EMAIL: '', TELEFONE: '', OBSERVAÇÕES: '', 'DOCUMENTOS NO DRIVE': '' });
+  const [manualEnviado, setManualEnviado] = useState(false);
   const [contatoFeito, setContatoFeito] = useState(false);
   const [contatoData, setContatoData] = useState(todayInputValue());
   const [contatoTexto, setContatoTexto] = useState('');
@@ -936,7 +968,8 @@ function FormNovoPedido({ onClose, theme, thick, fetchFromWebhooks, equipeOption
           "action": "add",
           "ENTIDADE": formData.ENTIDADE, "LIDERANÇA": formData.LIDERANÇA, "TELEFONE": formData.TELEFONE, "EMAIL": formData.EMAIL,
           "ARTICULADOR": formData.ARTICULADOR, "OBSERVAÇÕES": formData.OBSERVAÇÕES, "DOCUMENTOS NO DRIVE": formData['DOCUMENTOS NO DRIVE'],
-          "DATA DA SOLICITAÇÃO": new Date().toLocaleDateString('pt-BR'), "STATUS DA ANÁLISE": autoStatus, 
+          "DATA DA SOLICITAÇÃO": new Date().toLocaleDateString('pt-BR'), "STATUS DA ANÁLISE": autoStatus,
+          [COL_MANUAL]: manualEnviado ? "TRUE" : "FALSE",
           "DATA DO ENVIO ALESC": "", "Nº DO PROCESSO ALESC": "", "ESTÁGIO ATUAL": "", "LINK": "",
           "ÚLTIMA ATUALIZAÇÃO": `Processo criado em ${new Date().toLocaleDateString('pt-BR')}`
         };
@@ -1012,6 +1045,13 @@ function FormNovoPedido({ onClose, theme, thick, fetchFromWebhooks, equipeOption
               <label className="font-black uppercase tracking-widest text-[10px]">Observações</label>
               <textarea rows="2" value={formData.OBSERVAÇÕES} onChange={e => setFormData({...formData, OBSERVAÇÕES: e.target.value})} onFocus={() => handleFocus('OBSERVAÇÕES')} onBlur={() => setFocusedField(null)} className={`p-3 border-[1.5px] outline-none font-bold resize-none transition-colors duration-300 bg-white text-black`} style={{ borderColor: focusedField === 'OBSERVAÇÕES' ? accentColor : 'rgba(0,0,0,.25)' }} />
             </div>
+
+            <div className="p-3 border-[1.5px] border-black/25 bg-white">
+              <label className="flex items-center gap-3 cursor-pointer font-black uppercase tracking-widest text-[10px]">
+                <input type="checkbox" checked={manualEnviado} onChange={e => setManualEnviado(e.target.checked)} className="w-5 h-5" style={{ accentColor: accentColor }} />
+                Manual e modelos já enviados à entidade
+              </label>
+            </div>
             
             <div className="p-3 border-[1.5px] border-black/25 bg-white flex flex-col gap-3">
               <label className="flex items-center gap-3 cursor-pointer font-black uppercase tracking-widest text-[10px]">
@@ -1032,15 +1072,12 @@ function FormNovoPedido({ onClose, theme, thick, fetchFromWebhooks, equipeOption
               </a>
               <span className="block text-[0.8em] uppercase font-black tracking-widest mb-2 border-b border-black/25 pb-1 mt-4">Checklist de Documentos</span>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {DOCS_KEYS.map((key, idx) => {
-                  const displayLabel = key === '6 - 7 DECLARAÇÃO REMUNERAÇÃO' ? '6 OU 7 DEC. REMUNERAÇÃO' : key;
-                  return (
-                    <div key={idx} className={`p-2 border border-black/25 flex items-center gap-3 transition-colors ${docs[key] ? 'bg-black/5' : 'bg-transparent'}`}>
-                      <input type="checkbox" id={`doc-${idx}`} checked={!!docs[key]} onChange={() => toggleDoc(key)} className="w-5 h-5 cursor-pointer accent-current" style={{ accentColor: accentColor }} />
-                      <label htmlFor={`doc-${idx}`} className="font-black uppercase tracking-widest text-[9px] cursor-pointer flex-1 truncate">{displayLabel}</label>
-                    </div>
-                  );
-                })}
+                {DOCS_KEYS.map((key, idx) => (
+                  <div key={idx} className={`p-2 border border-black/25 flex items-center gap-3 transition-colors ${docs[key] ? 'bg-black/5' : 'bg-transparent'}`}>
+                    <input type="checkbox" id={`doc-${idx}`} checked={!!docs[key]} onChange={() => toggleDoc(key)} className="w-5 h-5 cursor-pointer accent-current" style={{ accentColor: accentColor }} />
+                    <label htmlFor={`doc-${idx}`} className="font-black uppercase tracking-widest text-[9px] cursor-pointer flex-1 truncate">{key}</label>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
